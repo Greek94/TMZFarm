@@ -1,5 +1,8 @@
 ﻿using System.Text.Json;
 
+using MainCore.Features.CheckAttack;
+using MainCore.Features.Login;
+
 namespace MainCore.Features.Update;
 
 public class AccountInfoDto
@@ -18,6 +21,9 @@ public class VillageDto
     public int Y { get; set; }
     public bool IsActive { get; set; }
     public bool IsUnderAttack { get; set; }
+
+    /// <summary>Null when the page does not tell.</summary>
+    public int? IncomingAttacks { get; set; }
 }
 
 [Handler]
@@ -25,6 +31,7 @@ public sealed partial class UpdateAccountInfoCommand(
     IDbContextFactory<AppDbContext> contextFactory,
     RxQueue rxQueue,
     TaskManager taskManager,
+    AttackTracker attackTracker,
     DefaultTemplatePathStore defaultTemplatePathStore)
 {
     public sealed record Command(IChromeBrowser Browser) : IBrowserCommand
@@ -35,6 +42,10 @@ public sealed partial class UpdateAccountInfoCommand(
     private async ValueTask HandleAsync(Command command)
     {
         var (browser, accountId) = command;
+
+        // Another avatar's villages would replace the ones of this account
+        if (!await browser.CurrentPage.IsPlayingAvatar(GetSitterAvatar(accountId))) return;
+
         var (accountInfo, villageDtos) = await browser.CurrentPage.GetAccountData();
         UpdateAccountInfo(accountId, accountInfo);
 
@@ -42,6 +53,53 @@ public sealed partial class UpdateAccountInfoCommand(
         {
             UpdateVillageList(accountId, villageDtos);
             rxQueue.Enqueue(new VillagesModified(accountId));
+            CheckAttacks(browser, accountId, villageDtos);
+        }
+    }
+
+    private string? GetSitterAvatar(AccountId accountId)
+    {
+        using var context = contextFactory.CreateDbContext();
+        return context.GetSitterAvatar(accountId);
+    }
+
+    private void CheckAttacks(IChromeBrowser browser, AccountId accountId, List<VillageDto> dtos)
+    {
+        using var context = contextFactory.CreateDbContext();
+
+        var watchedIds = context.Villages
+            .Where(x => x.AccountId == accountId.Value)
+            .Where(x => x.VillageSetting.Any(s => s.Setting == VillageSettingEnums.AttackAlertEnable && s.Value != 0))
+            .Select(x => x.Id)
+            .ToHashSet();
+
+        foreach (var dto in dtos)
+        {
+            var villageId = new VillageId(dto.Id);
+            if (!watchedIds.Contains(dto.Id))
+            {
+                attackTracker.Forget(accountId, villageId);
+                continue;
+            }
+
+            if (dto.IncomingAttacks is not int incomingAttacks) continue;
+
+            var newAttacks = attackTracker.Update(accountId, villageId, incomingAttacks);
+            if (newAttacks == 0) continue;
+
+            browser.Logger.Warning("ATTACK ALERT: {VillageName} has {NewAttacks} new incoming attack(s), {IncomingAttacks} in total", dto.Name, newAttacks, incomingAttacks);
+
+            var accountName = context.Accounts
+                .Where(x => x.Id == accountId.Value)
+                .Select(x => x.Username)
+                .FirstOrDefault() ?? "";
+            var playSound = context.BooleanByName(accountId, AccountSettingEnums.AttackAlertSound);
+            rxQueue.Enqueue(new AttackDetected(accountName, dto.Name, newAttacks, incomingAttacks, playSound));
+        }
+
+        if (watchedIds.Count > 0 && !taskManager.IsExist<CheckAttackTask.Task>(accountId))
+        {
+            taskManager.Add(new CheckAttackTask.Task(accountId) { ExecuteAt = context.GetNextAttackCheck(accountId) });
         }
     }
 
@@ -156,6 +214,8 @@ public sealed partial class UpdateAccountInfoCommand(
             var settings = JsonSerializer.Deserialize<Dictionary<VillageSettingEnums, int>>(jsonString);
             if (settings is null) return [];
             settings.Remove(VillageSettingEnums.Tribe);
+            // A demolition belongs to one village and is never copied
+            settings.Remove(VillageSettingEnums.DemolishMode);
             return settings;
         }
         catch

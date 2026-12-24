@@ -5,6 +5,7 @@ namespace MainCore.Shared.Behaviors
 {
     public sealed class AccountTaskBehavior<TRequest, TResponse>(
         ILogger logger,
+        IDbContextFactory<AppDbContext> contextFactory,
         ChromeManager chromeManager,
         TaskManager taskManager,
         UpdateAccountInfoCommand.Handler updateAccountInfoCommand,
@@ -48,6 +49,12 @@ namespace MainCore.Shared.Behaviors
                     return (TResponse)ReSchedule.Error(request.ExecuteAt.AddSeconds(1));
                 }
             }
+            else if (request is not LoginTask.Task && !await IsPlayingRightAvatar(browser))
+            {
+                taskManager.Add<LoginTask.Task>(new(accountId), first: true);
+                logger.Information("Another avatar is shown. Switch to the sitter avatar now");
+                return (TResponse)ReSchedule.Error(request.ExecuteAt.AddSeconds(1));
+            }
             else
             {
                 await updateAccountInfoCommand.HandleAsync(new(browser), cancellationToken);
@@ -56,7 +63,7 @@ namespace MainCore.Shared.Behaviors
             var response = await Next(request, cancellationToken);
 
             isIngamePage = await browser.CurrentPage.IsIngamePage();
-            if (isIngamePage)
+            if (isIngamePage && await IsPlayingRightAvatar(browser))
             {
                 await updateAccountInfoCommand.HandleAsync(new(browser), cancellationToken);
                 await updateAdventureCommand.HandleAsync(new(browser), cancellationToken);
@@ -65,6 +72,12 @@ namespace MainCore.Shared.Behaviors
             }
 
             return response;
+        }
+
+        private async Task<bool> IsPlayingRightAvatar(IChromeBrowser browser)
+        {
+            using var context = contextFactory.CreateDbContext();
+            return await browser.CurrentPage.IsPlayingAvatar(context.GetSitterAvatar(browser.AccountId));
         }
     }
 }

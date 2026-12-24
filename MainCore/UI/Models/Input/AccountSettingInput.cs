@@ -18,6 +18,25 @@ namespace MainCore.UI.Models.Input
             EnableAutoClaimDailyQuest = settings.GetValueOrDefault(AccountSettingEnums.EnableAutoClaimDailyQuest) == 1;
             EnableAutoSetHeroPoint = settings.GetValueOrDefault(AccountSettingEnums.EnableAutoSetHeroPoint) == 1;
 
+            // Settings exported by older versions do not have these
+            AttackCheckInterval.Set(
+                settings.GetValueOrDefault(AccountSettingEnums.AttackCheckMin, AppDbContext.AccountDefaultSettings[AccountSettingEnums.AttackCheckMin]),
+                settings.GetValueOrDefault(AccountSettingEnums.AttackCheckMax, AppDbContext.AccountDefaultSettings[AccountSettingEnums.AttackCheckMax]));
+            EnableAutoProductionBonus = settings.GetValueOrDefault(AccountSettingEnums.EnableAutoProductionBonus) == 1;
+            AttackAlertSound = settings.GetValueOrDefault(AccountSettingEnums.AttackAlertSound, 1) == 1;
+
+            int WithDefault(AccountSettingEnums name) => settings.GetValueOrDefault(name, AppDbContext.AccountDefaultSettings[name]);
+            TransferInterval.Set(WithDefault(AccountSettingEnums.TransferRepeatMin), WithDefault(AccountSettingEnums.TransferRepeatMax));
+            TransferBalanceThreshold.Set(WithDefault(AccountSettingEnums.TransferBalanceThreshold));
+            TransferBalanceCrop = WithDefault(AccountSettingEnums.TransferBalanceCrop) == 1;
+            TransferPreviewOnly = WithDefault(AccountSettingEnums.TransferPreviewOnly) == 1;
+            HelmetSwap = WithDefault(AccountSettingEnums.HelmetSwap) == 1;
+            FinishVillageFirst = WithDefault(AccountSettingEnums.FinishVillageFirst) == 1;
+
+            FarmSmart = WithDefault(AccountSettingEnums.FarmSmart) == 1;
+            FarmMinBounty.Set(WithDefault(AccountSettingEnums.FarmMinBounty));
+            FarmRestHours.Set(WithDefault(AccountSettingEnums.FarmRestHours));
+
             FarmInterval.Set(settings.GetValueOrDefault(AccountSettingEnums.FarmIntervalMin), settings.GetValueOrDefault(AccountSettingEnums.FarmIntervalMax));
             UseStartAllButton = settings.GetValueOrDefault(AccountSettingEnums.UseStartAllButton) == 1;
         }
@@ -35,6 +54,12 @@ namespace MainCore.UI.Models.Input
             var autoClaimDailyQuest = EnableAutoClaimDailyQuest ? 1 : 0;
             var enableAutoSetHeroPoint = EnableAutoSetHeroPoint ? 1 : 0;
 
+            var (attackCheckMin, attackCheckMax) = AttackCheckInterval.Get();
+            var attackAlertSound = AttackAlertSound ? 1 : 0;
+            var enableAutoProductionBonus = EnableAutoProductionBonus ? 1 : 0;
+
+            var (transferRepeatMin, transferRepeatMax) = TransferInterval.Get();
+
             var (farmIntervalMin, farmIntervalMax) = FarmInterval.Get();
             var useStartAllButton = UseStartAllButton ? 1 : 0;
 
@@ -49,6 +74,9 @@ namespace MainCore.UI.Models.Input
                 { AccountSettingEnums.FarmIntervalMin, farmIntervalMin },
                 { AccountSettingEnums.FarmIntervalMax, farmIntervalMax },
                 { AccountSettingEnums.UseStartAllButton, useStartAllButton },
+                { AccountSettingEnums.FarmSmart, FarmSmart ? 1 : 0 },
+                { AccountSettingEnums.FarmMinBounty, FarmMinBounty.Get() },
+                { AccountSettingEnums.FarmRestHours, FarmRestHours.Get() },
 
                 { AccountSettingEnums.Tribe, tribe },
                 { AccountSettingEnums.WorkTimeMax, workTimeMax },
@@ -59,7 +87,20 @@ namespace MainCore.UI.Models.Input
                 { AccountSettingEnums.HeadlessChrome, headlessChrome },
                 { AccountSettingEnums.EnableAutoStartAdventure, autoStartAdventure },
                 { AccountSettingEnums.EnableAutoClaimDailyQuest, autoClaimDailyQuest },
-                { AccountSettingEnums.EnableAutoSetHeroPoint, enableAutoSetHeroPoint }
+                { AccountSettingEnums.EnableAutoSetHeroPoint, enableAutoSetHeroPoint },
+
+                { AccountSettingEnums.AttackCheckMin, attackCheckMin },
+                { AccountSettingEnums.AttackCheckMax, attackCheckMax },
+                { AccountSettingEnums.AttackAlertSound, attackAlertSound },
+                { AccountSettingEnums.EnableAutoProductionBonus, enableAutoProductionBonus },
+
+                { AccountSettingEnums.TransferRepeatMin, transferRepeatMin },
+                { AccountSettingEnums.TransferRepeatMax, transferRepeatMax },
+                { AccountSettingEnums.TransferBalanceThreshold, TransferBalanceThreshold.Get() },
+                { AccountSettingEnums.TransferBalanceCrop, TransferBalanceCrop ? 1 : 0 },
+                { AccountSettingEnums.TransferPreviewOnly, TransferPreviewOnly ? 1 : 0 },
+                { AccountSettingEnums.HelmetSwap, HelmetSwap ? 1 : 0 },
+                { AccountSettingEnums.FinishVillageFirst, FinishVillageFirst ? 1 : 0 },
             };
             return settings;
         }
@@ -71,6 +112,11 @@ namespace MainCore.UI.Models.Input
         public RangeInputViewModel WorkTime { get; } = new();
         public RangeInputViewModel SleepTime { get; } = new();
         public RangeInputViewModel FarmInterval { get; } = new();
+        public RangeInputViewModel AttackCheckInterval { get; } = new();
+        public RangeInputViewModel TransferInterval { get; } = new();
+        public AmountInputViewModel TransferBalanceThreshold { get; } = new();
+        public AmountInputViewModel FarmMinBounty { get; } = new();
+        public AmountInputViewModel FarmRestHours { get; } = new();
 
         [Reactive]
         private bool _enableAutoLoadVillage;
@@ -89,5 +135,26 @@ namespace MainCore.UI.Models.Input
 
         [Reactive]
         private bool _enableAutoSetHeroPoint;
+
+        [Reactive]
+        private bool _attackAlertSound;
+
+        [Reactive]
+        private bool _enableAutoProductionBonus;
+
+        [Reactive]
+        private bool _transferBalanceCrop;
+
+        [Reactive]
+        private bool _transferPreviewOnly;
+
+        [Reactive]
+        private bool _helmetSwap;
+
+        [Reactive]
+        private bool _finishVillageFirst;
+
+        [Reactive]
+        private bool _farmSmart;
     }
 }

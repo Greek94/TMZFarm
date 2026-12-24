@@ -15,10 +15,8 @@ public enum AccountTabType
 
 public enum AccountNormalTabType
 {
-    AccountSetting = 0,
-    Village,
+    Farming = 0,
     EditAccount,
-    Farming,
     Debug,
 }
 
@@ -31,11 +29,8 @@ public partial class AccountTabStore : ViewModelBase
     private readonly AddAccountsViewModel _addAccountsViewModel;
     private readonly EditAccountViewModel _editAccountViewModel;
     private readonly DebugViewModel _debugViewModel;
-    private readonly AccountSettingViewModel _accountSettingViewModel;
-    private readonly VillageViewModel _villageViewModel;
     private readonly FarmingViewModel _farmingViewModel;
 
-    private readonly VillageTabStore _villageTabStore;
 
     private AccountTabType _currentTabType;
 
@@ -59,21 +54,15 @@ public partial class AccountTabStore : ViewModelBase
         AddAccountsViewModel addAccountsViewModel,
         EditAccountViewModel editAccountViewModel,
         DebugViewModel debugViewModel,
-        AccountSettingViewModel accountSettingViewModel,
-        VillageViewModel villageViewModel,
         FarmingViewModel farmingViewModel,
-        SelectedItemStore selectedItemStore,
-        VillageTabStore villageTabStore)
+        SelectedItemStore selectedItemStore)
     {
         _noAccountViewModel = noAccountViewModel;
         _addAccountViewModel = addAccountViewModel;
         _addAccountsViewModel = addAccountsViewModel;
         _editAccountViewModel = editAccountViewModel;
         _debugViewModel = debugViewModel;
-        _accountSettingViewModel = accountSettingViewModel;
-        _villageViewModel = villageViewModel;
         _farmingViewModel = farmingViewModel;
-        _villageTabStore = villageTabStore;
 
         Init(selectedItemStore);
     }
@@ -91,24 +80,6 @@ public partial class AccountTabStore : ViewModelBase
 
             Active(AccountTabType.Normal);
         });
-
-        _accountSettingViewModel.WhenAnyValue(x => x.IsActive)
-            .Where(isActive => isActive)
-            .Subscribe(_ => _currentNormalTabType = AccountNormalTabType.AccountSetting);
-
-        _villageViewModel.WhenAnyValue(x => x.IsActive)
-            .Where(isActive => isActive)
-            .Subscribe(_ =>
-            {
-                _currentNormalTabType = AccountNormalTabType.Village;
-                var villageId = selectedItemStore.VillageId;
-                var tabType = villageId == VillageId.Empty ? VillageTabType.NoVillage : VillageTabType.Normal;
-                _villageTabStore.Active(tabType);
-            });
-
-        _villageViewModel.WhenAnyValue(x => x.IsActive)
-            .Where(isActive => !isActive)
-            .Subscribe(_ => _villageTabStore.Deactive());
 
         _editAccountViewModel.WhenAnyValue(x => x.IsActive)
             .Where(isActive => isActive)
@@ -160,8 +131,6 @@ public partial class AccountTabStore : ViewModelBase
     {
         return normalTabType switch
         {
-            AccountNormalTabType.AccountSetting => _accountSettingViewModel,
-            AccountNormalTabType.Village => _villageViewModel,
             AccountNormalTabType.EditAccount => _editAccountViewModel,
             AccountNormalTabType.Farming => _farmingViewModel,
             AccountNormalTabType.Debug => _debugViewModel,
@@ -172,8 +141,6 @@ public partial class AccountTabStore : ViewModelBase
     public NoAccountViewModel NoAccountViewModel => _noAccountViewModel;
     public AddAccountViewModel AddAccountViewModel => _addAccountViewModel;
     public AddAccountsViewModel AddAccountsViewModel => _addAccountsViewModel;
-    public AccountSettingViewModel AccountSettingViewModel => _accountSettingViewModel;
-    public VillageViewModel VillageViewModel => _villageViewModel;
     public EditAccountViewModel EditAccountViewModel => _editAccountViewModel;
     public DebugViewModel DebugViewModel => _debugViewModel;
     public FarmingViewModel FarmingViewModel => _farmingViewModel;

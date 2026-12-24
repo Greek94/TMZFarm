@@ -130,7 +130,7 @@ namespace MainCore.UI.ViewModels.Tabs
         }
 
         [ReactiveCommand(RunInBackground = true)]
-        private (AccountId Id, string Username, string Server, IList<AccessInput> Accesses) LoadAccount(AccountId accountId)
+        private (AccountId Id, string Username, string Server, bool IsSitter, IList<AccessInput> Accesses) LoadAccount(AccountId accountId)
         {
             using var context = _contextFactory.CreateDbContext();
             var account = context.Accounts
@@ -159,16 +159,17 @@ namespace MainCore.UI.ViewModels.Tabs
                 })
                 .ToList();
 
-            return (accountId, account.Username, account.Server, accesses);
+            return (accountId, account.Username, account.Server, context.BooleanByName(accountId, AccountSettingEnums.PlayAsSitter), accesses);
         }
 
-        private void SetAccount((AccountId Id, string Username, string Server, IList<AccessInput> Accesses) data)
+        private void SetAccount((AccountId Id, string Username, string Server, bool IsSitter, IList<AccessInput> Accesses) data)
         {
-            var (id, username, server, accesses) = data;
+            var (id, username, server, isSitter, accesses) = data;
 
             AccountInput.Id = id;
             AccountInput.Username = username;
             AccountInput.Server = server;
+            AccountInput.IsSitter = isSitter;
             AccountInput.SetAccesses(accesses);
 
             AccessInput.Clear();
@@ -203,6 +204,10 @@ namespace MainCore.UI.ViewModels.Tabs
             using var context = _contextFactory.CreateDbContext();
             context.Update(account);
             context.SaveChanges();
+
+            context.AccountsSetting
+                .Where(x => x.AccountId == account.Id && x.Setting == AccountSettingEnums.PlayAsSitter)
+                .ExecuteUpdate(x => x.SetProperty(x => x.Value, dto.IsSitter ? 1 : 0));
 
             var keptAccessIds = account.Accesses.Select(a => a.Id).ToList();
             context.Accesses

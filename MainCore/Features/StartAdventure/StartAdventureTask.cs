@@ -1,9 +1,15 @@
-﻿namespace MainCore.Features.StartAdventure;
+﻿using MainCore.Features.Navigate;
+using MainCore.Features.UseHeroItem;
+
+namespace MainCore.Features.StartAdventure;
 
 [Handler]
 public sealed partial class StartAdventureTask(
     ILogger logger,
     ChromeManager chromeManager,
+    IDbContextFactory<AppDbContext> contextFactory,
+    WearHelmetCommand.Handler wearHelmetCommand,
+    ToDorfCommand.Handler toDorfCommand,
     OpenAdventurePanelCommand.Handler openAdventurePanelCommand,
     ExploreAdeventureCommand.Handler exploreAdeventureCommand)
 {
@@ -20,6 +26,13 @@ public sealed partial class StartAdventureTask(
         if (!canStartAdventure) return Skip.Error;
 
         Result result;
+        if (IsHelmetSwapEnable(task.AccountId))
+        {
+            await wearHelmetCommand.HandleAsync(new(browser, HelmetExtension.Experience, null), cancellationToken);
+            result = await toDorfCommand.HandleAsync(new(browser, 1), cancellationToken);
+            if (result.IsFailed) return result;
+        }
+
         result = await openAdventurePanelCommand.HandleAsync(new(browser), cancellationToken);
         if (result.IsFailed) return result;
 
@@ -28,6 +41,12 @@ public sealed partial class StartAdventureTask(
 
         var adventureDuration = await browser.CurrentPage.GetAdventureDuration();
         return ReSchedule.Error(DateTime.Now.Add(adventureDuration * 2));
+    }
+
+    private bool IsHelmetSwapEnable(AccountId accountId)
+    {
+        using var context = contextFactory.CreateDbContext();
+        return context.BooleanByName(accountId, AccountSettingEnums.HelmetSwap);
     }
 
     private async Task<bool> CanStartAdventure(IPage page, bool isLogged = true)

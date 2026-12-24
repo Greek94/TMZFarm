@@ -5,6 +5,7 @@ using System.Windows;
 
 using MainCore;
 using MainCore.Services;
+using MainCore.Shared.Notifications;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -33,6 +34,8 @@ namespace WPFUI
         protected override async void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            // Accounts and logs stay next to the program, wherever it is started from
+            Environment.CurrentDirectory = AppContext.BaseDirectory;
             var hostBuilder = AppMixins.GetHostBuilder()
                 .ConfigureSplatForMicrosoftDependencyResolver()
                 .ConfigureWpf(wpfBuilder => wpfBuilder
@@ -51,7 +54,9 @@ namespace WPFUI
             host.MapSplatLocator(sp =>
             {
                 SetupDialogService(sp);
-                sp.GetRequiredService<RxQueue>().Setup();
+                var rxQueue = sp.GetRequiredService<RxQueue>();
+                rxQueue.Setup();
+                rxQueue.RegisterHandler<AttackDetected>(x => Dispatcher.BeginInvoke(() => AttackAlertWindow.ShowAlert(x)));
             });
 
             await host.RunAsync();

@@ -21,19 +21,21 @@ namespace WPFUI.Views.Tabs
             InitializeComponent();
             this.WhenActivated(d =>
             {
-                this.BindCommand(ViewModel, vm => vm.SaveCommand, v => v.SaveButton).DisposeWith(d);
-                this.BindCommand(ViewModel, vm => vm.StartCommand, v => v.StartButton).DisposeWith(d);
-                this.BindCommand(ViewModel, vm => vm.StopCommand, v => v.StopButton).DisposeWith(d);
-                this.BindCommand(ViewModel, vm => vm.ActiveFarmListCommand, v => v.ActiveButton).DisposeWith(d);
                 this.BindCommand(ViewModel, vm => vm.UpdateFarmListCommand, v => v.Load).DisposeWith(d);
+                this.BindCommand(ViewModel, vm => vm.AddFarmsCommand, v => v.AddFarmStart).DisposeWith(d);
+                this.BindCommand(ViewModel, vm => vm.StopAddFarmsCommand, v => v.AddFarmStop).DisposeWith(d);
+                this.OneWayBind(ViewModel, vm => vm.AddFarmInput.Villages, v => v.AddFarmVillage.ItemsSource).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AddFarmInput.SelectedVillage, v => v.AddFarmVillage.SelectedItem).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AddFarmInput.Count, v => v.AddFarmCount.Text).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AddFarmInput.Rank, v => v.AddFarmRank.Text).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AddFarmInput.MaxDistance, v => v.AddFarmDistance.Text).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AddFarmInput.Troop, v => v.AddFarmTroop.Text).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AddFarmInput.Amount, v => v.AddFarmAmount.Text).DisposeWith(d);
 
                 this.OneWayBind(ViewModel, vm => vm.FarmLists.Items, v => v.FarmlistGrid.ItemsSource).DisposeWith(d);
                 this.Bind(ViewModel, vm => vm.FarmLists.SelectedItem, v => v.FarmlistGrid.SelectedItem).DisposeWith(d);
 
-                this.Bind(ViewModel, vm => vm.AccountSettingInput.UseStartAllButton, v => v.UseStartAllCheckbox.IsChecked).DisposeWith(d);
-                this.OneWayBind(ViewModel, vm => vm.AccountSettingInput.FarmInterval, v => v.FarmInterval.ViewModel).DisposeWith(d);
 
-                this.Bind(ViewModel, vm => vm.ActiveText, v => v.ActiveButton.Content).DisposeWith(d);
             });
         }
     }

@@ -28,6 +28,9 @@
                 </Grid.ColumnDefinitions>
                 <TextBox x:Name="ServerTextBox"    Grid.Row="0" materialDesign:HintAssist.Hint="Server Url" Style="{DynamicResource MaterialDesignFloatingHintTextBox}" />
                 <TextBox x:Name="NicknameTextBox"  Grid.Row="1" materialDesign:HintAssist.Hint="Nickname" Style="{DynamicResource MaterialDesignFloatingHintTextBox}" />
+                <CheckBox x:Name="SitterCheckBox" Grid.Column="1" Grid.Row="1" Margin="15,0,0,0" VerticalAlignment="Center" ToolTip="Nickname: the avatar to play. Username and password below: your own login.">
+                    <TextBlock Text="Play as sitter: log in below as yourself, then switch to the avatar named in Nickname" TextWrapping="Wrap" />
+                </CheckBox>
             </Grid>
         </Border>
         <Border Style="{DynamicResource Box}"  Grid.Row="1">

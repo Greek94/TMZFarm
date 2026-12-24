@@ -29,18 +29,16 @@ namespace MainCore.UI.ViewModels.UserControls
         private readonly SelectedItemStore _selectedItemStore;
         private readonly RxQueue _rxQueue;
         private readonly IServiceScopeFactory _serviceScopeFactory;
-        private readonly DefaultTemplatePathStore _defaultTemplatePathStore;
 
         private readonly AccountTabStore _accountTabStore;
         private readonly IObservable<bool> _canExecute;
         public ListBoxItemViewModel Accounts { get; } = new();
         public AccountTabStore AccountTabStore => _accountTabStore;
 
-        public MainLayoutViewModel(AccountTabStore accountTabStore, SelectedItemStore selectedItemStore, DialogService dialogService, TaskManager taskManager, ILogger logger, RxQueue rxQueue, IDbContextFactory<AppDbContext> contextFactory, TimerManager timerManager, IServiceScopeFactory serviceScopeFactory, DefaultTemplatePathStore defaultTemplatePathStore, ChromeManager chromeManager)
+        public MainLayoutViewModel(AccountTabStore accountTabStore, SelectedItemStore selectedItemStore, DialogService dialogService, TaskManager taskManager, ILogger logger, RxQueue rxQueue, IDbContextFactory<AppDbContext> contextFactory, TimerManager timerManager, IServiceScopeFactory serviceScopeFactory, ChromeManager chromeManager)
         {
             _accountTabStore = accountTabStore;
             _serviceScopeFactory = serviceScopeFactory;
-            _defaultTemplatePathStore = defaultTemplatePathStore;
             _dialogService = dialogService;
             _rxQueue = rxQueue;
             _logger = logger.ForContext<MainLayoutViewModel>();
@@ -148,26 +146,6 @@ namespace MainCore.UI.ViewModels.UserControls
         }
 
         [ReactiveCommand(CanExecute = nameof(_canExecute), RunInBackground = true)]
-        private async Task SetDefaultSettingsForNewAccount()
-        {
-            await SetOrClearDefaultTemplatePath(
-                x => x.AccountSettingsPath,
-                _defaultTemplatePathStore.SetAccountSettingsPath,
-                _defaultTemplatePathStore.ClearAccountSettingsPath,
-                "account settings");
-        }
-
-        [ReactiveCommand(CanExecute = nameof(_canExecute), RunInBackground = true)]
-        private async Task SetDefaultSettingsForNewVillage()
-        {
-            await SetOrClearDefaultTemplatePath(
-                x => x.VillageSettingsPath,
-                _defaultTemplatePathStore.SetVillageSettingsPath,
-                _defaultTemplatePathStore.ClearVillageSettingsPath,
-                "village settings");
-        }
-
-        [ReactiveCommand(CanExecute = nameof(_canExecute), RunInBackground = true)]
         private async Task DeleteAccount()
         {
             if (Accounts.SelectedItem is null)
@@ -265,7 +243,7 @@ namespace MainCore.UI.ViewModels.UserControls
                 case StatusEnums.Starting:
                 case StatusEnums.Pausing:
                 case StatusEnums.Stopping:
-                    await _dialogService.SendMessage("Warning", $"TBS is {status}. Please waiting");
+                    await _dialogService.SendMessage("Warning", $"TMZ Farm is {status}. Please wait");
                     return;
 
                 case StatusEnums.Online:
@@ -385,33 +363,6 @@ namespace MainCore.UI.ViewModels.UserControls
             var versionAssembly = Assembly.GetExecutingAssembly().GetName().Version!;
             var version = new Version(versionAssembly.Major, versionAssembly.Minor, versionAssembly.Build);
             return $"{version}";
-        }
-
-        private async Task SetOrClearDefaultTemplatePath(Func<DefaultTemplatePaths, string> getPath, Action<string> setPath, Action clearPath, string displayName)
-        {
-            var currentPath = getPath(_defaultTemplatePathStore.Get());
-
-            if (!string.IsNullOrWhiteSpace(currentPath))
-            {
-                var confirm = await _dialogService.SendConfirm("Information", $"Current default {displayName}:{Environment.NewLine}{currentPath}{Environment.NewLine}{Environment.NewLine}Do you want to clear it?");
-                if (!confirm) return;
-
-                clearPath();
-                await _dialogService.SendMessage("Information", $"Default {displayName} cleared.");
-                return;
-            }
-
-            var path = await _dialogService.OpenFileDialog();
-            if (string.IsNullOrWhiteSpace(path)) return;
-
-            if (!File.Exists(path))
-            {
-                await _dialogService.SendMessage("Warning", "File not found.");
-                return;
-            }
-
-            setPath(path);
-            await _dialogService.SendMessage("Information", $"Default {displayName} set.");
         }
 
         private void SetPauseText(StatusEnums status)

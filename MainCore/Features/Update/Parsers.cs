@@ -141,7 +141,8 @@ public static class Parsers
                         X: village.x ?? 0,
                         Y: village.y ?? 0,
                         IsActive: village.id === currentVillageId,
-                        IsUnderAttack: (village.incomingAttacksAmount ?? 0) > 0
+                        IsUnderAttack: (village.incomingAttacksAmount ?? 0) > 0,
+                        IncomingAttacks: village.incomingAttacksAmount ?? null
                     });
                 });
             });

@@ -7,6 +7,12 @@ namespace MainCore.Services
         public CancellationTokenSource? CancellationTokenSource { get; set; }
         public List<BaseTask> Tasks { get; } = [];
 
+        /// <summary>The village the bot is busy with, used by <see cref="TaskOrder"/>.</summary>
+        public VillageId? VisitedVillage { get; set; }
+
+        /// <summary>Each task runs once in a visit, so a task that repeats quickly cannot hold the bot in one village.</summary>
+        public HashSet<BaseTask> DoneInVisit { get; } = [];
+
         private void AddTask(BaseTask task, bool first)
         {
             if (first)

@@ -9,7 +9,8 @@ public sealed partial class StartFarmListTask(
     ChromeManager chromeManager,
     ToFarmListPageCommand.Handler toFarmListPageCommand,
     StartActiveFarmlistCommand.Handler startActiveFarmlistCommand,
-    StartAllFarmlistCommand.Handler startAllFarmlistCommand
+    StartAllFarmlistCommand.Handler startAllFarmlistCommand,
+    SelectTargetsCommand.Handler selectTargetsCommand
     )
 {
     public sealed class Task(AccountId accountId) : AccountTask(accountId)
@@ -38,8 +39,20 @@ public sealed partial class StartFarmListTask(
                 return Skip.Error;
             }
 
-            result = await startActiveFarmlistCommand.HandleAsync(new(browser, farmLists), cancellationToken);
-            if (result.IsFailed) return result;
+            var rules = GetRules(task.AccountId);
+            foreach (var (farmList, name) in farmLists)
+            {
+                if (rules is not null)
+                {
+                    var selected = await selectTargetsCommand.HandleAsync(new(browser, farmList, name, rules), cancellationToken);
+                    if (selected.IsFailed) return selected.ToResult();
+                    // Without a tick the button would send to all of them
+                    if (selected.Value == 0) continue;
+                }
+
+                result = await startActiveFarmlistCommand.HandleAsync(new(browser, [farmList]), cancellationToken);
+                if (result.IsFailed) return result;
+            }
         }
 
         return ReSchedule.Error(GetNextExecuteTime(task.AccountId));
@@ -52,15 +65,23 @@ public sealed partial class StartFarmListTask(
         return useStartAllButton;
     }
 
-    private List<FarmId> GetActiveFarms(AccountId accountId)
+    /// <returns>Null while smart farming is off.</returns>
+    private FarmRules? GetRules(AccountId accountId)
+    {
+        using var context = contextFactory.CreateDbContext();
+        if (!context.BooleanByName(accountId, AccountSettingEnums.FarmSmart)) return null;
+        return new(context.ByName(accountId, AccountSettingEnums.FarmMinBounty), TimeSpan.FromHours(context.ByName(accountId, AccountSettingEnums.FarmRestHours)));
+    }
+
+    private List<(FarmId Id, string Name)> GetActiveFarms(AccountId accountId)
     {
         using var context = contextFactory.CreateDbContext();
         var farmLists = context.FarmLists
             .Where(x => x.AccountId == accountId.Value)
             .Where(x => x.IsActive)
-            .Select(x => new FarmId(x.Id))
+            .Select(x => new { x.Id, x.Name })
             .ToList();
-        return farmLists;
+        return [.. farmLists.Select(x => (new FarmId(x.Id), x.Name))];
     }
 
     private DateTime GetNextExecuteTime(AccountId accountId)

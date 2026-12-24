@@ -2,6 +2,7 @@ using System.Text.Json;
 
 using MainCore.UI.Models.Input;
 using MainCore.UI.ViewModels.Abstract;
+using MainCore.UI.ViewModels.UserControls;
 
 namespace MainCore.UI.ViewModels.Tabs.Villages
 {
@@ -30,6 +31,7 @@ namespace MainCore.UI.ViewModels.Tabs.Villages
             _contextFactory = contextFactory;
             _taskManager = taskManager;
 
+            LoadBuildingCommand.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(VillageSettingInput.Demolish.SetBuildings);
             LoadSettingCommand.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(VillageSettingInput.Set);
         }
 
@@ -37,11 +39,13 @@ namespace MainCore.UI.ViewModels.Tabs.Villages
         {
             if (!IsActive) return;
             if (villageId != VillageId) return;
+            await LoadBuildingCommand.Execute(villageId);
             await LoadSettingCommand.Execute(villageId);
         }
 
         protected override async Task Load(VillageId villageId)
         {
+            await LoadBuildingCommand.Execute(villageId);
             await LoadSettingCommand.Execute(villageId);
         }
 
@@ -79,6 +83,9 @@ namespace MainCore.UI.ViewModels.Tabs.Villages
                 return;
             }
 
+            // A demolition belongs to one village and is never copied
+            foreach (var name in DemolishInputViewModel.Settings) settings[name] = 0;
+
             await Signal.Start(() => VillageSettingInput.Set(settings), RxSchedulers.MainThreadScheduler);
             var result = await _villageSettingInputValidator.ValidateAsync(VillageSettingInput);
             if (!result.IsValid)
@@ -108,6 +115,16 @@ namespace MainCore.UI.ViewModels.Tabs.Villages
             var jsonString = JsonSerializer.Serialize(settings);
             await File.WriteAllTextAsync(path, jsonString);
             await _dialogService.SendMessage("Information", "Settings exported");
+        }
+
+        [ReactiveCommand(RunInBackground = true)]
+        private List<Building> LoadBuilding(VillageId villageId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+            return [.. context.Buildings
+                .AsNoTracking()
+                .Where(x => x.VillageId == villageId.Value)
+                .OrderBy(x => x.Location)];
         }
 
         [ReactiveCommand(RunInBackground = true)]

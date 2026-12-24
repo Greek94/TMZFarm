@@ -132,6 +132,21 @@
 
         extension(TribeEnums tribe)
         {
+            /// <summary>The troops a Smithy can improve: all but the chief and the settler.</summary>
+            public List<TroopEnums> GetSmithyTroops()
+            {
+                return tribe is TribeEnums.Any or TribeEnums.Nature or TribeEnums.Natars
+                    ? []
+                    : [.. Enumerable.Range(((int)tribe - 1) * 10 + 1, 8).Select(x => (TroopEnums)x)];
+            }
+
+            public TroopEnums GetSettler()
+            {
+                return tribe is TribeEnums.Any or TribeEnums.Nature or TribeEnums.Natars
+                    ? TroopEnums.None
+                    : (TroopEnums)((int)tribe * 10);
+            }
+
             public List<TroopEnums> GetInfantryTroops()
             {
                 return tribe switch

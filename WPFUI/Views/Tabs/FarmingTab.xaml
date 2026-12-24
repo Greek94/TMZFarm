@@ -26,30 +26,26 @@
             <Button x:Name="Load" Grid.Row="1" Content="Load farmlist" ToolTip="Load farmlist" Margin="5,0,5,5" />
         </Grid>
         <Border Style="{DynamicResource Box}" Grid.Column="1">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <StackPanel                     Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center">
-                    <StackPanel Margin="0,20,0,0">
-                        <uc:RangeInputUc x:Name="FarmInterval" Text="Start farm delay" Unit="s" />
-                        <CheckBox x:Name="UseStartAllCheckbox" Content="Use Start all button (ignore active settings)" />
-                    </StackPanel>
-                    <Button x:Name="SaveButton" ToolTip="Save"                              Margin="10">
-                        <materialDesign:PackIcon Width="{DynamicResource IconSize}" Height="{DynamicResource IconSize}" Kind="ContentSave" />
-                    </Button>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Width="420" Margin="10" HorizontalAlignment="Center">
+                    <TextBlock FontWeight="Bold" Text="Add farms from the statistics" TextWrapping="Wrap" />
+                    <TextBlock Text="Starts with the smallest players and goes up. Lists are named Statistik, Statistik 2 and so on: a full one is followed by a new one. Villages that are in a list already, your own alliance and its wings are left out. No raid is sent." TextWrapping="Wrap" />
+                    <Label Content="Village that sends the troops" />
+                    <ComboBox x:Name="AddFarmVillage" DisplayMemberPath="Name" />
+                    <Label Content="Villages to add" />
+                    <TextBox x:Name="AddFarmCount" />
+                    <Label Content="Start from rank (0 = last page)" />
+                    <TextBox x:Name="AddFarmRank" />
+                    <Label Content="Maximum distance in fields (0 = no limit)" />
+                    <TextBox x:Name="AddFarmDistance" />
+                    <Label Content="New lists: troop number (1-10, 4 = Theutates Thunder for Gauls)" />
+                    <TextBox x:Name="AddFarmTroop" />
+                    <Label Content="New lists: troops for each target" />
+                    <TextBox x:Name="AddFarmAmount" />
+                    <Button x:Name="AddFarmStart" Margin="0,10,0,0" Content="Add farms" />
+                    <Button x:Name="AddFarmStop" Margin="0,10,0,0" Content="Stop adding farms" />
                 </StackPanel>
-                <Button x:Name="ActiveButton"   Grid.Row="1" Margin="10" />
-                <Button x:Name="StartButton"    Grid.Row="2" ToolTip="Start" Margin="10">
-                    <materialDesign:PackIcon Width="{DynamicResource IconSize}" Height="{DynamicResource IconSize}" Kind="Play" />
-                </Button>
-                <Button x:Name="StopButton"     Grid.Row="3" ToolTip="Stop"             Margin="10">
-                    <materialDesign:PackIcon Width="{DynamicResource IconSize}" Height="{DynamicResource IconSize}" Kind="Stop" />
-                </Button>
-            </Grid>
+            </ScrollViewer>
         </Border>
     </Grid>
 </v:FarmingTabBase>

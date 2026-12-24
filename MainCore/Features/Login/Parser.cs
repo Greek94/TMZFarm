@@ -16,6 +16,19 @@
             return count > 0;
         }
 
+        public static ILocator GetPlayerNameLabel(this IPage page) => page.Locator(".playerName");
+
+        /// <summary>Empty when the page does not tell.</summary>
+        public static async Task<string> GetPlayerName(this IPage page)
+        {
+            var names = await page.GetPlayerNameLabel().AllTextContentsAsync();
+            return names.Select(x => x.Trim()).FirstOrDefault(x => x.Length > 0) ?? "";
+        }
+
+        public static ILocator GetSwitchAvatarButton(this IPage page) => page.Locator("#outOfGame a.avatarSwitch");
+
+        public static ILocator GetSitterAvatars(this IPage page) => page.Locator(".avatarSelection.open .avatarSittings a.sitting");
+
         public static ILocator GetLoginButton(this IPage page)
         {
             var button = page.Locator("#loginScene button.green");

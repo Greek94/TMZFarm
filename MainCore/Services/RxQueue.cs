@@ -1,9 +1,5 @@
 using MainCore.Features.Login;
-using MainCore.Features.Sleep;
-using MainCore.Features.StartAdventure;
-using MainCore.Features.TrainTroop;
-using MainCore.Features.Update;
-using MainCore.Features.UpgradeBuilding;
+using MainCore.Features.AddFarm;
 
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
@@ -47,51 +43,12 @@ public class RxQueue
 
         taskManager.Add(new LoginTask.Task(accountId), first: true);
 
-        var workTime = context.ByName(accountId, AccountSettingEnums.WorkTimeMin, AccountSettingEnums.WorkTimeMax);
-        var sleepTask = new SleepTask.Task(accountId)
+        // Goes on with what was left when the app was closed
+        if (context.IsAddFarmEnable(accountId))
         {
-            ExecuteAt = DateTime.Now.AddMinutes(workTime)
-        };
-        taskManager.Add(sleepTask);
-
-        if (context.IsStartAdventureEnable(accountId))
-        {
-            taskManager.Add(new StartAdventureTask.Task(accountId));
-        }
-
-        var villages = context.Villages
-            .Where(x => x.AccountId == accountId.Value)
-            .Select(x => new VillageId(x.Id))
-            .ToList();
-
-        foreach (var village in villages)
-        {
-            if (context.IsRefreshEnable(village))
-            {
-                taskManager.Add(new UpdateVillageTask.Task(accountId, village));
-            }
-
-            if (context.IsTrainTroopEnable(village))
-            {
-                taskManager.Add(new TrainTroopTask.Task(accountId, village));
-            }
-        }
-
-        var hasBuildJobVillages = context.Villages
-            .Where(x => x.AccountId == accountId.Value)
-            .Where(x => x.Jobs.Any(j => _jobTypes.Contains(j.Type)))
-            .Select(x => new VillageId(x.Id));
-        foreach (var village in hasBuildJobVillages)
-        {
-            taskManager.Add(new UpgradeBuildingTask.Task(accountId, village));
+            taskManager.Add(new AddFarmTask.Task(accountId));
         }
     }
-
-    private static readonly List<JobTypeEnums> _jobTypes =
-    [
-        JobTypeEnums.NormalBuild,
-        JobTypeEnums.ResourceBuild
-    ];
 
     private void VillageTaskAddedHandler(VillageTaskAdded notification)
     {

@@ -1,15 +1,22 @@
 using System.Collections.Concurrent;
 
+using MainCore.Features.CheckAttack;
 using MainCore.Features.ClaimDailyQuest;
 using MainCore.Features.ClaimVillageQuest;
 using MainCore.Features.InstantUpgrade;
 using MainCore.Features.Login;
 using MainCore.Features.NPC;
+using MainCore.Features.ProductionBonus;
+using MainCore.Features.Research;
+using MainCore.Features.Demolish;
+using MainCore.Features.AddFarm;
+using MainCore.Features.Settle;
 using MainCore.Features.SetHeroPoint;
 using MainCore.Features.Sleep;
 using MainCore.Features.StartAdventure;
 using MainCore.Features.StartFarmList;
 using MainCore.Features.TrainTroop;
+using MainCore.Features.TransferResource;
 using MainCore.Features.Update;
 using MainCore.Features.UpgradeBuilding;
 
@@ -91,11 +98,11 @@ public sealed class TimerManager
 
         var status = actor.Status;
         if (status != StatusEnums.Online) return;
-        var tasks = actor.Tasks.OrderBy(x => x.ExecuteAt).ToList();
-        if (tasks.Count == 0) return;
-        var task = tasks[0];
-
-        if (task.ExecuteAt > DateTime.Now) return;
+        var now = DateTime.Now;
+        // This runs many times a second: the setting is read only when there is something to choose
+        if (actor.VisitedVillage is null && !actor.Tasks.ToList().Exists(x => x.ExecuteAt <= now)) return;
+        var task = TaskOrder.Next(actor, now, IsFinishVillageFirst(accountId));
+        if (task is null) return;
 
         actor.IsExecuting = true;
         var cts = new CancellationTokenSource();
@@ -188,6 +195,12 @@ public sealed class TimerManager
         using var context = _contextFactory.CreateDbContext();
         var delay = context.ByName(accountId, AccountSettingEnums.TaskDelayMin, AccountSettingEnums.TaskDelayMax);
         await Task.Delay(delay);
+    }
+
+    private bool IsFinishVillageFirst(AccountId accountId)
+    {
+        using var context = _contextFactory.CreateDbContext();
+        return context.BooleanByName(accountId, AccountSettingEnums.FinishVillageFirst);
     }
 
     public void Shutdown()
@@ -306,6 +319,38 @@ public static class ServiceScopeExtension
             case SetHeroPointTask.Task setHeroPointTask:
                 var setHeroPointTaskHandler = scope.GetHandler<SetHeroPointTask.Task>();
                 return await setHeroPointTaskHandler.HandleAsync(setHeroPointTask, cancellationToken);
+
+            case CheckAttackTask.Task checkAttackTask:
+                var checkAttackTaskHandler = scope.GetHandler<CheckAttackTask.Task>();
+                return await checkAttackTaskHandler.HandleAsync(checkAttackTask, cancellationToken);
+
+            case ProductionBonusTask.Task productionBonusTask:
+                var productionBonusTaskHandler = scope.GetHandler<ProductionBonusTask.Task>();
+                return await productionBonusTaskHandler.HandleAsync(productionBonusTask, cancellationToken);
+
+            case TransferResourceTask.Task transferResourceTask:
+                var transferResourceTaskHandler = scope.GetHandler<TransferResourceTask.Task>();
+                return await transferResourceTaskHandler.HandleAsync(transferResourceTask, cancellationToken);
+
+            case CelebrationTask.Task celebrationTask:
+                var celebrationTaskHandler = scope.GetHandler<CelebrationTask.Task>();
+                return await celebrationTaskHandler.HandleAsync(celebrationTask, cancellationToken);
+
+            case SmithyTask.Task smithyTask:
+                var smithyTaskHandler = scope.GetHandler<SmithyTask.Task>();
+                return await smithyTaskHandler.HandleAsync(smithyTask, cancellationToken);
+
+            case DemolishTask.Task demolishTask:
+                var demolishTaskHandler = scope.GetHandler<DemolishTask.Task>();
+                return await demolishTaskHandler.HandleAsync(demolishTask, cancellationToken);
+
+            case AddFarmTask.Task addFarmTask:
+                var addFarmTaskHandler = scope.GetHandler<AddFarmTask.Task>();
+                return await addFarmTaskHandler.HandleAsync(addFarmTask, cancellationToken);
+
+            case SettleTask.Task settleTask:
+                var settleTaskHandler = scope.GetHandler<SettleTask.Task>();
+                return await settleTaskHandler.HandleAsync(settleTask, cancellationToken);
 
             default:
                 throw new NotImplementedException($"Task {task.GetType().Name} is not implemented");

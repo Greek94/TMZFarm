@@ -23,7 +23,7 @@ public sealed partial class ToFarmListPageCommand(
         var rallypointVillageId = GetHasRallypointVillage(accountId);
         if (rallypointVillageId == VillageId.Empty)
         {
-            logger.Warning("No rallypoint found. Recheck & load village has rallypoint in Village>Build tab");
+            logger.Warning("No village is known yet. Log in first");
             return Skip.Error;
         }
 
@@ -54,6 +54,13 @@ public sealed partial class ToFarmListPageCommand(
            .OrderByDescending(x => x.IsActive)
            .Select(x => new VillageId(x.Id))
            .FirstOrDefault();
-        return hasRallypointVillageId;
+        if (hasRallypointVillageId != VillageId.Empty) return hasRallypointVillageId;
+
+        // This program does not load the buildings: try the open village
+        return context.Villages
+           .Where(x => x.AccountId == accountId.Value)
+           .OrderByDescending(x => x.IsActive)
+           .Select(x => new VillageId(x.Id))
+           .FirstOrDefault();
     }
 }

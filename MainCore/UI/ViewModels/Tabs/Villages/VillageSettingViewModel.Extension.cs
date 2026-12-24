@@ -1,7 +1,11 @@
 using MainCore.Features.ClaimVillageQuest;
+using MainCore.Features.Demolish;
 using MainCore.Features.InstantUpgrade;
 using MainCore.Features.NPC;
+using MainCore.Features.Research;
+using MainCore.Features.Settle;
 using MainCore.Features.TrainTroop;
+using MainCore.Features.TransferResource;
 using MainCore.Features.Update;
 
 namespace MainCore.UI.ViewModels.Tabs.Villages
@@ -52,6 +56,67 @@ namespace MainCore.UI.ViewModels.Tabs.Villages
                 else
                 {
                     taskManager.Remove<NPCTask.Task>(accountId, villageId);
+                }
+            }
+
+            if (settings.ContainsKey(VillageSettingEnums.Celebration))
+            {
+                if (context.IsCelebrationEnable(villageId))
+                {
+                    taskManager.Add(new CelebrationTask.Task(accountId, villageId));
+                }
+                else
+                {
+                    taskManager.Remove<CelebrationTask.Task>(accountId, villageId);
+                }
+            }
+
+            if (settings.ContainsKey(VillageSettingEnums.SmithyEnable))
+            {
+                if (context.IsSmithyEnable(villageId))
+                {
+                    taskManager.Add(new SmithyTask.Task(accountId, villageId));
+                }
+                else
+                {
+                    taskManager.Remove<SmithyTask.Task>(accountId, villageId);
+                }
+            }
+
+            if (settings.ContainsKey(VillageSettingEnums.SettleMode))
+            {
+                if (context.IsSettleEnable(villageId))
+                {
+                    taskManager.Add(new SettleTask.Task(accountId, villageId));
+                }
+                else
+                {
+                    taskManager.Remove<SettleTask.Task>(accountId, villageId);
+                }
+            }
+
+            if (settings.ContainsKey(VillageSettingEnums.DemolishMode))
+            {
+                if (context.IsDemolishEnable(villageId))
+                {
+                    taskManager.Add(new DemolishTask.Task(accountId, villageId));
+                }
+                else
+                {
+                    taskManager.Remove<DemolishTask.Task>(accountId, villageId);
+                }
+            }
+
+            if (settings.ContainsKey(VillageSettingEnums.TransferRole))
+            {
+                if (context.IsTransferResourceEnable(accountId))
+                {
+                    // Leaves a moment to set the other villages first
+                    taskManager.Add(new TransferResourceTask.Task(accountId) { ExecuteAt = DateTime.Now.AddMinutes(1) });
+                }
+                else
+                {
+                    taskManager.Remove<TransferResourceTask.Task>(accountId);
                 }
             }
 

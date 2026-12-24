@@ -1,4 +1,6 @@
 ﻿using MainCore.Features.Navigate;
+using MainCore.Features.Settle;
+using MainCore.Features.UseHeroItem;
 
 namespace MainCore.Features.TrainTroop;
 
@@ -8,7 +10,9 @@ public sealed partial class TrainTroopTask(
     IDbContextFactory<AppDbContext> contextFactory,
     ToBuildingByTypeCommand.Handler toBuildingCommand,
     TrainTroopCommand.Handler trainTroopCommand,
-    ILogger logger)
+    WearHelmetCommand.Handler wearHelmetCommand,
+    ILogger logger,
+    SettlerReserve settlerReserve)
 {
     public sealed class Task(AccountId accountId, VillageId villageId) : VillageTask(accountId, villageId)
     {
@@ -17,7 +21,35 @@ public sealed partial class TrainTroopTask(
 
     private async ValueTask<Result> HandleAsync(Task task, CancellationToken cancellationToken)
     {
+        if (settlerReserve.Hold(task.VillageId, logger) is { } hold) return hold;
         var browser = chromeManager.Get(task.AccountId);
+        if (!IsHelmetSwapEnable(task.AccountId)) return await Train(task, browser, static _ => ValueTask.CompletedTask, cancellationToken);
+
+        // The time of a troop is fixed when it is ordered, so the first helmet can come back right after
+        var original = HeroItemEnums.None;
+        try
+        {
+            return await Train(task, browser, async building =>
+            {
+                var previous = await wearHelmetCommand.HandleAsync(new(browser, building.GetHelmets(), task.VillageId), cancellationToken);
+                if (original == HeroItemEnums.None) original = previous;
+            }, cancellationToken);
+        }
+        finally
+        {
+            // Also when training failed or the account was paused
+            if (original != HeroItemEnums.None) await wearHelmetCommand.HandleAsync(new(browser, [original], null), CancellationToken.None);
+        }
+    }
+
+    private bool IsHelmetSwapEnable(AccountId accountId)
+    {
+        using var context = contextFactory.CreateDbContext();
+        return context.BooleanByName(accountId, AccountSettingEnums.HelmetSwap);
+    }
+
+    private async Task<Result> Train(Task task, IChromeBrowser browser, Func<BuildingEnums, ValueTask> prepare, CancellationToken cancellationToken)
+    {
         Result result;
         var buildings = GetTrainTroopBuildings(task.VillageId);
         var settings = new Dictionary<VillageSettingEnums, int>();
@@ -26,6 +58,7 @@ public sealed partial class TrainTroopTask(
         {
             if (cancellationToken.IsCancellationRequested) return Cancel.Error;
 
+            await prepare(building);
             result = await toBuildingCommand.HandleAsync(new(browser, building), cancellationToken);
             if (result.IsFailed)
             {

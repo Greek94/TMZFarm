@@ -154,6 +154,8 @@ namespace MainCore.UI.ViewModels.Tabs
         {
             var defaultSettings = LoadAccountDefaultSettings();
 
+            defaultSettings[AccountSettingEnums.PlayAsSitter] = dto.IsSitter ? 1 : 0;
+
             var account = new Account()
             {
                 Username = dto.Username,

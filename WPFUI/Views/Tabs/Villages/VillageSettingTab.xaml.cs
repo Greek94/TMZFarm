@@ -55,6 +55,25 @@ namespace WPFUI.Views.Tabs.Villages
                 this.OneWayBind(ViewModel, vm => vm.VillageSettingInput.AutoRefreshTime, v => v.AutoRefreshTime.ViewModel).DisposeWith(d);
 
                 this.Bind(ViewModel, vm => vm.VillageSettingInput.AutoClaimQuestEnable, v => v.AutoClaimQuestEnable.IsChecked).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.AttackAlertEnable, v => v.AttackAlertEnable.IsChecked).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.TransferRole, v => v.TransferRole.SelectedIndex).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.Celebration, v => v.Celebration.SelectedIndex).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.SmithyEnable, v => v.SmithyEnable.IsChecked).DisposeWith(d);
+                this.OneWayBind(ViewModel, vm => vm.VillageSettingInput.SmithyLevels.Items, v => v.SmithyLevels.ItemsSource).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.SettlerTrain, v => v.SettlerTrain.IsChecked).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.SettleMode, v => v.SettleMode.SelectedIndex).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.Demolish.Mode, v => v.DemolishMode.SelectedIndex).DisposeWith(d);
+                this.OneWayBind(ViewModel, vm => vm.VillageSettingInput.Demolish.Buildings, v => v.DemolishBuilding.ItemsSource).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.Demolish.SelectedBuilding, v => v.DemolishBuilding.SelectedItem).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.Demolish.Level, v => v.DemolishLevel.Text).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.SettleValley, v => v.SettleValley.SelectedIndex).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.SettleX.Value, v => v.SettleX.Text).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.SettleY.Value, v => v.SettleY.Text).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.VillageSettingInput.SettleDistance.Value, v => v.SettleDistance.Text).DisposeWith(d);
+                this.OneWayBind(ViewModel, vm => vm.VillageSettingInput.TransferKeepWarehouse, v => v.TransferKeepWarehouse.ViewModel).DisposeWith(d);
+                this.OneWayBind(ViewModel, vm => vm.VillageSettingInput.TransferKeepGranary, v => v.TransferKeepGranary.ViewModel).DisposeWith(d);
+                this.OneWayBind(ViewModel, vm => vm.VillageSettingInput.TransferFillWarehouse, v => v.TransferFillWarehouse.ViewModel).DisposeWith(d);
+                this.OneWayBind(ViewModel, vm => vm.VillageSettingInput.TransferFillGranary, v => v.TransferFillGranary.ViewModel).DisposeWith(d);
             });
         }
     }

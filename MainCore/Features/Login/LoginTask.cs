@@ -5,6 +5,7 @@ public sealed partial class LoginTask(
     IDbContextFactory<AppDbContext> contextFactory,
     ChromeManager chromeManager,
     LoginCommand.Handler loginCommand,
+    SwitchAvatarCommand.Handler switchAvatarCommand,
     CloseAnnouncementCommand.Handler closeAnnouncementCommand,
     AccecptCookieConsentCommand.Handler accecptCookieConsentCommand,
     DisableContextualHelpCommand.Handler disableContextualHelpCommand
@@ -26,12 +27,24 @@ public sealed partial class LoginTask(
         result = await loginCommand.HandleAsync(new(browser, username, password), cancellationToken);
         if (result.IsFailed) return result;
 
+        if (GetSitterAvatar(task.AccountId) is string avatar)
+        {
+            result = await switchAvatarCommand.HandleAsync(new(browser, avatar), cancellationToken);
+            if (result.IsFailed) return result;
+        }
+
         result = await closeAnnouncementCommand.HandleAsync(new(browser), cancellationToken);
         if (result.IsFailed) return result;
 
         result = await disableContextualHelpCommand.HandleAsync(new(browser), cancellationToken);
         if (result.IsFailed) return result;
         return Result.Ok();
+    }
+
+    private string? GetSitterAvatar(AccountId accountId)
+    {
+        using var context = contextFactory.CreateDbContext();
+        return context.GetSitterAvatar(accountId);
     }
 
     private (string username, string password) GetLoginInfo(AccountId accountId)

@@ -12,6 +12,10 @@ namespace MainCore.UI.Models.Input
         [Reactive]
         private string _server = "";
 
+        /// <summary>The nickname is then the avatar to play, the accesses are the sitter's own login.</summary>
+        [Reactive]
+        private bool _isSitter;
+
         public ObservableCollection<AccessInput> Accesses { get; } = new();
 
         public void SetAccesses(IEnumerable<AccessInput> accesses)
@@ -27,6 +31,7 @@ namespace MainCore.UI.Models.Input
         {
             Server = "";
             Username = "";
+            IsSitter = false;
             Accesses.Clear();
         }
     }

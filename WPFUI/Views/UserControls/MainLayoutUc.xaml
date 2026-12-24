@@ -91,16 +91,6 @@
                     <Label x:Name="Version" Content="30.4.1975" />
                 </StackPanel>
             </Border>
-            <Button
-                x:Name="DefaultSettingsForNewAccountButton"
-                Grid.Row="3"
-                Margin="5"
-                Content="Default settings for new account" />
-            <Button
-                x:Name="DefaultSettingsForNewVillageButton"
-                Grid.Row="4"
-                Margin="5"
-                Content="Default settings for new village" />
         </Grid>
         <Border
             Grid.Column="1"
@@ -116,19 +106,13 @@
                 <TabItem x:Name="AddAccountsTab" Header="Add accounts">
                     <v_tab:AddAccountsTab x:Name="AddAccounts" />
                 </TabItem>
-                <TabItem x:Name="AccountSettingTab" Header="Settings">
-                    <v_tab:AccountSettingTab x:Name="AccountSetting" />
-                </TabItem>
-                <TabItem x:Name="VillageTab" Header="Villages">
-                    <v_tab:VillageTab x:Name="Village" />
-                </TabItem>
-                <TabItem x:Name="FarmingTab" Header="Farming">
+                <TabItem x:Name="FarmingTab" Header="Add farms">
                     <v_tab:FarmingTab x:Name="Farming" />
                 </TabItem>
                 <TabItem x:Name="EditAccountTab" Header="Edit account">
                     <v_tab:EditAccountTab x:Name="EditAccount" />
                 </TabItem>
-                <TabItem x:Name="DebugTab" Header="Debug">
+                <TabItem x:Name="DebugTab" Header="Log">
                     <v_tab:DebugTag x:Name="Debug" />
                 </TabItem>
             </TabControl>

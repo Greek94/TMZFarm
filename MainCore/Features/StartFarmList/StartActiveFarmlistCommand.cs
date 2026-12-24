@@ -5,7 +5,7 @@ public static partial class StartActiveFarmlistCommand
 {
     public sealed record Command(IChromeBrowser Browser, List<FarmId> Farms) : ICommand
     {
-        public string Name => nameof(StartAllFarmlistCommand).Humanize();
+        public string Name => nameof(StartActiveFarmlistCommand).Humanize();
     }
 
     private static async ValueTask<Result> HandleAsync(Command command)

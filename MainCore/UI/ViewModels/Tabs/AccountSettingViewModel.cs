@@ -3,6 +3,7 @@ using System.Text.Json;
 using FluentValidation;
 
 using MainCore.Features.ClaimDailyQuest;
+using MainCore.Features.ProductionBonus;
 using MainCore.Features.SetHeroPoint;
 using MainCore.Features.StartAdventure;
 using MainCore.Features.Update;
@@ -23,12 +24,14 @@ namespace MainCore.UI.ViewModels.Tabs
         private readonly IValidator<AccountSettingInput> _accountsettingInputValidator;
         private readonly IDbContextFactory<AppDbContext> _contextFactory;
         private readonly TaskManager _taskManager;
+        private readonly RxQueue _rxQueue;
 
-        public AccountSettingViewModel(DialogService dialogService, IValidator<AccountSettingInput> accountsettingInputValidator, IDbContextFactory<AppDbContext> contextFactory, TaskManager taskManager, SelectedItemStore selectedItemStore) : base(dialogService, selectedItemStore)
+        public AccountSettingViewModel(DialogService dialogService, IValidator<AccountSettingInput> accountsettingInputValidator, IDbContextFactory<AppDbContext> contextFactory, TaskManager taskManager, RxQueue rxQueue, SelectedItemStore selectedItemStore) : base(dialogService, selectedItemStore)
         {
             _accountsettingInputValidator = accountsettingInputValidator;
             _contextFactory = contextFactory;
             _taskManager = taskManager;
+            _rxQueue = rxQueue;
 
             LoadSettingsCommand.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(AccountSettingInput.Set);
             ImportCommand.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(AccountSettingInput.Set);
@@ -101,6 +104,12 @@ namespace MainCore.UI.ViewModels.Tabs
         }
 
         [ReactiveCommand(RunInBackground = true)]
+        private void TestAttackAlert()
+        {
+            _rxQueue.Enqueue(new AttackDetected("Test", "Test village", 1, 1, AccountSettingInput.AttackAlertSound));
+        }
+
+        [ReactiveCommand(RunInBackground = true)]
         private Dictionary<AccountSettingEnums, int> LoadSettings(AccountId accountId)
         {
             return GetSettings(accountId);
@@ -159,6 +168,18 @@ namespace MainCore.UI.ViewModels.Tabs
                 else
                 {
                     _taskManager.Remove<StartAdventureTask.Task>(accountId);
+                }
+            }
+
+            if (settings.ContainsKey(AccountSettingEnums.EnableAutoProductionBonus))
+            {
+                if (settings[AccountSettingEnums.EnableAutoProductionBonus] == 1)
+                {
+                    _taskManager.Add(new ProductionBonusTask.Task(accountId));
+                }
+                else
+                {
+                    _taskManager.Remove<ProductionBonusTask.Task>(accountId);
                 }
             }
 

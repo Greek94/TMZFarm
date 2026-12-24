@@ -31,8 +31,19 @@ namespace WPFUI.Views.Tabs
                 this.Bind(ViewModel, vm => vm.AccountSettingInput.EnableAutoLoadVillage, v => v.EnableAutoLoadVillage.IsChecked).DisposeWith(d);
                 this.Bind(ViewModel, vm => vm.AccountSettingInput.HeadlessChrome, v => v.HeadlessChrome.IsChecked).DisposeWith(d);
                 this.Bind(ViewModel, vm => vm.AccountSettingInput.EnableAutoStartAdventure, v => v.EnableAutoStartAdventure.IsChecked).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AccountSettingInput.FinishVillageFirst, v => v.FinishVillageFirst.IsChecked).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AccountSettingInput.HelmetSwap, v => v.HelmetSwap.IsChecked).DisposeWith(d);
                 this.Bind(ViewModel, vm => vm.AccountSettingInput.EnableAutoClaimDailyQuest, v => v.EnableAutoClaimDailyQuest.IsChecked).DisposeWith(d);
                 this.Bind(ViewModel, vm => vm.AccountSettingInput.EnableAutoSetHeroPoint, v => v.EnableAutoSetHeroPoint.IsChecked).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AccountSettingInput.EnableAutoProductionBonus, v => v.EnableAutoProductionBonus.IsChecked).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AccountSettingInput.TransferPreviewOnly, v => v.TransferPreviewOnly.IsChecked).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AccountSettingInput.TransferBalanceCrop, v => v.TransferBalanceCrop.IsChecked).DisposeWith(d);
+                this.OneWayBind(ViewModel, vm => vm.AccountSettingInput.TransferInterval, v => v.TransferInterval.ViewModel).DisposeWith(d);
+                this.OneWayBind(ViewModel, vm => vm.AccountSettingInput.TransferBalanceThreshold, v => v.TransferBalanceThreshold.ViewModel).DisposeWith(d);
+
+                this.Bind(ViewModel, vm => vm.AccountSettingInput.AttackCheckInterval, v => v.AttackCheckInterval.ViewModel).DisposeWith(d);
+                this.Bind(ViewModel, vm => vm.AccountSettingInput.AttackAlertSound, v => v.AttackAlertSound.IsChecked).DisposeWith(d);
+                this.BindCommand(ViewModel, vm => vm.TestAttackAlertCommand, v => v.TestAttackAlertButton).DisposeWith(d);
             });
         }
     }

@@ -99,10 +99,53 @@
                             FontWeight="Bold"
                             Text="Feature settings"
                             TextWrapping="Wrap" />
+                        <CheckBox x:Name="FinishVillageFirst" Content="Finish the tasks of one village before the next (attack checks still go first)" />
                         <CheckBox x:Name="EnableAutoLoadVillage" Content="Enable auto load village's building" />
                         <CheckBox x:Name="EnableAutoStartAdventure" Content="Enable auto start adventure" />
+                        <CheckBox x:Name="HelmetSwap" Content="Wear the best hero helmet: XP before adventures, Barracks or Stable before training where the hero is" />
                         <CheckBox x:Name="EnableAutoClaimDailyQuest" Content="Enable auto claim daily quest" />
                         <CheckBox x:Name="EnableAutoSetHeroPoint" Content="Enable auto set hero point (1 power, 3 res)" />
+                        <CheckBox x:Name="EnableAutoProductionBonus" Content="Enable auto +15% production bonus (free, watches videos)" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{DynamicResource Box}">
+                    <StackPanel>
+                        <TextBlock
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            FontWeight="Bold"
+                            Text="Attack alert"
+                            TextWrapping="Wrap" />
+                        <uc:RangeInputUc
+                            x:Name="AttackCheckInterval"
+                            Text="Check every"
+                            Unit="minutes" />
+                        <CheckBox x:Name="AttackAlertSound" Content="Play sound" />
+                        <Button
+                            x:Name="TestAttackAlertButton"
+                            Margin="0,5,0,0"
+                            HorizontalAlignment="Left"
+                            Content="Test alert" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{DynamicResource Box}">
+                    <StackPanel>
+                        <TextBlock
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            FontWeight="Bold"
+                            Text="Send resources (set the role in the settings of each village)"
+                            TextWrapping="Wrap" />
+                        <CheckBox x:Name="TransferPreviewOnly" Content="Preview only: write the plan in the log, do not send" />
+                        <uc:RangeInputUc
+                            x:Name="TransferInterval"
+                            Text="Send every"
+                            Unit="minutes" />
+                        <uc:AmountInputUc
+                            x:Name="TransferBalanceThreshold"
+                            Text="Balance villages that differ by more than"
+                            Unit="%" />
+                        <CheckBox x:Name="TransferBalanceCrop" Content="Balance crop too" />
                     </StackPanel>
                 </Border>
                 <Border Style="{DynamicResource Box}">

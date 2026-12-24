@@ -58,14 +58,14 @@ namespace MainCore.UI.ViewModels.UserControls
         [Reactive]
         private bool _shown;
 
-        private string _message = "TBS is initializing";
+        private string _message = "TMZ Farm is initializing";
 
         public string Message
         {
             get => _message;
             set
             {
-                var formattedValue = string.IsNullOrWhiteSpace(value) ? value : $"TBS is {value} ...";
+                var formattedValue = string.IsNullOrWhiteSpace(value) ? value : $"TMZ Farm is {value} ...";
                 this.RaiseAndSetIfChanged(ref _message, formattedValue);
             }
         }

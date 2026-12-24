@@ -62,6 +62,44 @@ namespace MainCore.UI.Models.Input
         [Reactive]
         private int _completeImmediatelyTime;
 
+        [Reactive]
+        private bool _attackAlertEnable;
+
+        /// <summary>The number of a <see cref="TransferRoleEnums"/>, same order as the list on the screen.</summary>
+        [Reactive]
+        private int _transferRole;
+
+        public AmountInputViewModel TransferKeepWarehouse { get; } = new();
+        public AmountInputViewModel TransferKeepGranary { get; } = new();
+        public AmountInputViewModel TransferFillWarehouse { get; } = new();
+        public AmountInputViewModel TransferFillGranary { get; } = new();
+
+        /// <summary>The number of a <see cref="CelebrationEnums"/>, same order as the list on the screen.</summary>
+        [Reactive]
+        private int _celebration;
+
+        [Reactive]
+        private bool _smithyEnable;
+
+        public SmithyInputViewModel SmithyLevels { get; } = new();
+
+        [Reactive]
+        private bool _settlerTrain;
+
+        /// <summary>The number of a <see cref="SettleModeEnums"/>, same order as the list on the screen.</summary>
+        [Reactive]
+        private int _settleMode;
+
+        /// <summary>The number of a <see cref="ValleyEnums"/>, same order as the list on the screen.</summary>
+        [Reactive]
+        private int _settleValley;
+
+        public AmountInputViewModel SettleX { get; } = new();
+        public AmountInputViewModel SettleY { get; } = new();
+        public AmountInputViewModel SettleDistance { get; } = new();
+
+        public DemolishInputViewModel Demolish { get; } = new();
+
         public void Set(Dictionary<VillageSettingEnums, int> settings)
         {
             var tribe = (TribeEnums)settings.GetValueOrDefault(VillageSettingEnums.Tribe);
@@ -119,6 +157,33 @@ namespace MainCore.UI.Models.Input
 
             AutoClaimQuestEnable = settings.GetValueOrDefault(VillageSettingEnums.AutoClaimQuestEnable) == 1;
             CompleteImmediatelyTime = settings.GetValueOrDefault(VillageSettingEnums.CompleteImmediatelyTime);
+
+            // Settings exported by older versions do not have these
+            int WithDefault(VillageSettingEnums name) => settings.GetValueOrDefault(name, AppDbContext.VillageDefaultSettings[name]);
+            AttackAlertEnable = WithDefault(VillageSettingEnums.AttackAlertEnable) == 1;
+            TransferRole = WithDefault(VillageSettingEnums.TransferRole);
+            TransferKeepWarehouse.Set(WithDefault(VillageSettingEnums.TransferKeepWarehouse));
+            TransferKeepGranary.Set(WithDefault(VillageSettingEnums.TransferKeepGranary));
+            TransferFillWarehouse.Set(WithDefault(VillageSettingEnums.TransferFillWarehouse));
+            TransferFillGranary.Set(WithDefault(VillageSettingEnums.TransferFillGranary));
+
+            Celebration = WithDefault(VillageSettingEnums.Celebration);
+            SmithyEnable = WithDefault(VillageSettingEnums.SmithyEnable) == 1;
+            var smithyLevels = Enumerable.Range(0, SmithyInputViewModel.TroopCount).Select(x => WithDefault(VillageSettingEnums.SmithyLevel1 + x));
+            SmithyLevels.Set([.. smithyLevels], tribe);
+
+            SettlerTrain = WithDefault(VillageSettingEnums.SettlerTrain) == 1;
+            SettleMode = WithDefault(VillageSettingEnums.SettleMode);
+            SettleValley = WithDefault(VillageSettingEnums.SettleValley);
+            SettleX.Set(WithDefault(VillageSettingEnums.SettleX));
+            SettleY.Set(WithDefault(VillageSettingEnums.SettleY));
+            SettleDistance.Set(WithDefault(VillageSettingEnums.SettleDistance));
+
+            Demolish.Set(
+                WithDefault(VillageSettingEnums.DemolishMode),
+                WithDefault(VillageSettingEnums.DemolishLocation),
+                (BuildingEnums)WithDefault(VillageSettingEnums.DemolishType),
+                WithDefault(VillageSettingEnums.DemolishLevel));
         }
 
         public Dictionary<VillageSettingEnums, int> Get()
@@ -154,6 +219,9 @@ namespace MainCore.UI.Models.Input
 
             var autoClaimQuestEnable = AutoClaimQuestEnable ? 1 : 0;
             var completeImmediatelyTime = CompleteImmediatelyTime;
+            var attackAlertEnable = AttackAlertEnable ? 1 : 0;
+
+            var demolishBuilding = Demolish.GetBuilding();
 
             var settings = new Dictionary<VillageSettingEnums, int>()
             {
@@ -193,7 +261,26 @@ namespace MainCore.UI.Models.Input
                 { VillageSettingEnums.AutoRefreshMax, autoRefreshMax },
                 { VillageSettingEnums.AutoClaimQuestEnable, autoClaimQuestEnable },
                 { VillageSettingEnums.CompleteImmediatelyTime, completeImmediatelyTime },
+                { VillageSettingEnums.AttackAlertEnable, attackAlertEnable },
+                { VillageSettingEnums.TransferRole, TransferRole },
+                { VillageSettingEnums.TransferKeepWarehouse, TransferKeepWarehouse.Get() },
+                { VillageSettingEnums.TransferKeepGranary, TransferKeepGranary.Get() },
+                { VillageSettingEnums.TransferFillWarehouse, TransferFillWarehouse.Get() },
+                { VillageSettingEnums.TransferFillGranary, TransferFillGranary.Get() },
+                { VillageSettingEnums.Celebration, Celebration },
+                { VillageSettingEnums.SmithyEnable, SmithyEnable ? 1 : 0 },
+                { VillageSettingEnums.SettlerTrain, SettlerTrain ? 1 : 0 },
+                { VillageSettingEnums.SettleMode, SettleMode },
+                { VillageSettingEnums.SettleValley, SettleValley },
+                { VillageSettingEnums.SettleX, SettleX.Get() },
+                { VillageSettingEnums.SettleY, SettleY.Get() },
+                { VillageSettingEnums.SettleDistance, SettleDistance.Get() },
+                { VillageSettingEnums.DemolishMode, Demolish.Mode },
+                { VillageSettingEnums.DemolishLocation, demolishBuilding.Location },
+                { VillageSettingEnums.DemolishType, (int)demolishBuilding.Type },
+                { VillageSettingEnums.DemolishLevel, Demolish.Level },
             };
+            foreach (var (index, level) in SmithyLevels.Get().Index()) settings[VillageSettingEnums.SmithyLevel1 + index] = level;
             return settings;
         }
 
@@ -208,6 +295,7 @@ namespace MainCore.UI.Models.Input
                     GreatBarrackTroop.ChangeTribe(BuildingEnums.GreatBarracks, tribe);
                     GreatStableTroop.ChangeTribe(BuildingEnums.GreatStable, tribe);
                     WorkshopTroop.ChangeTribe(BuildingEnums.Workshop, tribe);
+                    SmithyLevels.ChangeTribe(tribe);
                 });
         }
     }

@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 
 using MainCore.Features.Navigate;
+using MainCore.Features.Settle;
 using MainCore.Features.Update;
 
 namespace MainCore.Features.UpgradeBuilding;
@@ -16,7 +17,8 @@ public sealed partial class UpgradeBuildingTask(
     ToBuildPageCommand.Handler toBuildPageCommand,
     HandleResourceCommand.Handler handleResourceCommand,
     UpgradeCommand.Handler handleUpgradeCommand,
-    UpdateBuildingCommand.Handler updateBuildingCommand)
+    UpdateBuildingCommand.Handler updateBuildingCommand,
+    SettlerReserve settlerReserve)
 {
     public sealed class Task(AccountId accountId, VillageId villageId) : VillageTask(accountId, villageId)
     {
@@ -25,6 +27,7 @@ public sealed partial class UpgradeBuildingTask(
 
     private async ValueTask<Result> HandleAsync(Task task, CancellationToken cancellationToken)
     {
+        if (settlerReserve.Hold(task.VillageId, logger) is { } hold) return hold;
         Result result;
         var browser = chromeManager.Get(task.AccountId);
         while (true)

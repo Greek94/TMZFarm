@@ -8,6 +8,38 @@ namespace MainCore.UI.Models.Validators
     {
         public VillageSettingInputValidator()
         {
+            RuleFor(x => x.TransferRole)
+                .Must(x => Enum.IsDefined((TransferRoleEnums)x))
+                .WithMessage("Send resources role is not valid");
+            RuleFor(x => x.Celebration)
+                .Must(x => Enum.IsDefined((CelebrationEnums)x))
+                .WithMessage("Celebration is not valid");
+            RuleFor(x => x.SmithyLevels)
+                .Must(x => x.Get().All(level => level is >= 0 and <= 20))
+                .WithMessage("Smithy levels should be from 0 to 20");
+            RuleFor(x => x.SettleMode)
+                .Must(x => Enum.IsDefined((SettleModeEnums)x))
+                .WithMessage("Founding mode is not valid");
+            RuleFor(x => x.SettleValley)
+                .Must(x => Enum.IsDefined((ValleyEnums)x))
+                .WithMessage("Valley type is not valid");
+            RuleFor(x => x.SettleDistance.Value)
+                .InclusiveBetween(1, 30)
+                .WithMessage("Distance to found a village should be from 1 to 30");
+            RuleFor(x => x.Demolish)
+                .Must(x => Enum.IsDefined((DemolishModeEnums)x.Mode))
+                .WithMessage("Demolish mode is not valid");
+            RuleFor(x => x.Demolish)
+                .Must(x => x.Mode == 0 || x.GetBuilding().Location != 0)
+                .WithMessage("Choose the building to demolish");
+            RuleFor(x => x.Demolish)
+                .Must(x => x.Level is >= 0 and <= 19)
+                .WithMessage("Demolish target level should be from 0 to 19");
+            RuleFor(x => x.TransferKeepWarehouse.Value).InclusiveBetween(0, 100).WithMessage("Keep warehouse ({PropertyValue}) should be from 0 to 100");
+            RuleFor(x => x.TransferKeepGranary.Value).InclusiveBetween(0, 100).WithMessage("Keep granary ({PropertyValue}) should be from 0 to 100");
+            RuleFor(x => x.TransferFillWarehouse.Value).InclusiveBetween(0, 100).WithMessage("Fill warehouse ({PropertyValue}) should be from 0 to 100");
+            RuleFor(x => x.TransferFillGranary.Value).InclusiveBetween(0, 100).WithMessage("Fill granary ({PropertyValue}) should be from 0 to 100");
+
             RuleFor(x => x.TrainTroopRepeatTime.Min)
                 .LessThanOrEqualTo(x => x.TrainTroopRepeatTime.Max)
                 .WithMessage("Minimum next train troop ({PropertyValue}) should be less than maximum next train troop ({ComparisonValue})");
